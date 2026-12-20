@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Belanja Baby & Moms</title>
+<style>
+  :root {
+    --bg: #f4f7f8;
+    --card: #ffffff;
+    --primary: #3b5b6e;
+    --primary-dark: #2c4454;
+    --green: #1e6b3a;
+    --green-bg: #e6f4ea;
+    --amber: #9c5a00;
+    --amber-bg: #fef3e2;
+    --red: #b42318;
+    --red-bg: #fee4e2;
+    --border: #d8e2e7;
+    --text: #223038;
+    --muted: #5a7382;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+  .container { max-width: 1180px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 1.55rem; color: var(--primary-dark); }
+  .subtitle { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #ebf2f5; }
+  .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 6px; }
+  .btn-edit { background: #ebf2f5; color: var(--primary-dark); }
+  .btn-edit:hover { background: #d5e4eb; }
+  .btn-del { background: var(--red-bg); color: var(--red); }
+  .btn-del:hover { background: #fecdca; }
+  .btn-save { background: var(--green); color: #fff; }
+  .btn-save:hover { background: #16522c; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi.green { background: var(--green-bg); border-color: #c2e3cb; }
+  .kpi.amber { background: var(--amber-bg); border-color: #f4d8ad; }
+  .kpi-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi-value { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--primary-dark); }
+  .kpi.green .kpi-value { color: var(--green); }
+  .kpi.amber .kpi-value { color: var(--amber); }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .progress-wrap {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+  }
+  .progress-bar-bg { width: 100%; height: 14px; background: #e8eef1; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #3b8a5a, #5f9e78); transition: width 0.25s ease; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center;
+    background: var(--card); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .controls input, .controls select {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; background: #fff;
+  }
+  .controls input[type="search"] { flex: 1; min-width: 180px; }
+
+  .table-wrap {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  thead th {
+    background: var(--primary); color: #fff; font-size: 0.82rem; font-weight: 700;
+    padding: 11px 10px; text-align: left; position: sticky; top: 0;
+  }
+  tbody tr { border-bottom: 1px solid #ebf0f2; transition: background 0.15s; }
+  tbody tr.done-row { background: #f3fbf5; }
+  tbody tr:hover { background: #f0f5f7; }
+  td { padding: 8px 10px; font-size: 0.86rem; vertical-align: middle; }
+  .chk-cell { text-align: center; width: 46px; }
+  .chk-cell input[type="checkbox"] { width: 19px; height: 19px; accent-color: #2e7d4a; cursor: pointer; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+  }
+  .badge-done { background: var(--green-bg); color: var(--green); }
+  .badge-todo { background: var(--amber-bg); color: var(--amber); }
+  .price-input {
+    width: 118px; padding: 6px 8px; border: 1px solid #cbd6dc; border-radius: 6px;
+    text-align: right; font-size: 0.86rem; font-weight: 600;
+  }
+  .edit-input {
+    width: 100%; padding: 5px 7px; border: 1px solid #9ab0bc; border-radius: 6px; font-size: 0.84rem;
+  }
+  .aksi-cell { white-space: nowrap; text-align: center; width: 115px; }
+  .aksi-btns { display: flex; gap: 5px; justify-content: center; }
+
+  .cat-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .cat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+  .cat-card strong { color: var(--primary-dark); display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .mini-bar { height: 6px; background: #e8eef1; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+  .mini-bar > div { height: 100%; background: #5f9e78; transition: width 0.25s; }
+  .muted { color: var(--muted); }
+
+  /* Modal Tambah Barang */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(22, 34, 42, 0.45);
+    align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 460px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+  }
+  .modal h2 { margin: 0 0 14px; font-size: 1.2rem; color: var(--primary-dark); }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--primary-dark); }
+  .form-group input, .form-group select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+  }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .kpi-value { font-size: 1.2rem; }
+  }
+
+  .save-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; font-weight: 700; padding: 5px 10px;
+    border-radius: 99px; background: var(--green-bg); color: var(--green);
+    border: 1px solid #c2e3cb; margin-top: 6px;
+  }
+  .save-status.saving { background: var(--amber-bg); color: var(--amber); border-color: #f4d8ad; }
+  .save-status .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .btn-sync { background: #e8f0fe; color: #1a56db; border: 1px solid #c3dafe; }
+  .btn-sync:hover { background: #dbeafe; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Checklist Belanja Baby &amp; Moms</h1>
+      <p class="subtitle">Checklist, tambah, edit, &amp; hapus item — otomatis tersimpan setiap ada perubahan.</p>
+      <div class="save-status" id="saveStatus"><span class="dot"></span><span id="saveStatusText">Tersimpan otomatis (Lokal)</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="openAddModal()">+ Tambah Item</button>
+      <button class="btn-sync" onclick="openSyncModal()">Sinkron Cloud</button>
+      <button class="btn-save" onclick="downloadUpdatedHTML()" title="Simpan file HTML baru yang sudah berisi semua perubahan untuk dikirim ke HP lain">Simpan &amp; Kirim HTML</button>
+      <button class="btn-outline" onclick="exportBackupJSON()">Backup JSON</button>
+      <button class="btn-outline" onclick="document.getElementById('importFile').click()">Restore JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackupJSON(event)">
+      <button class="btn-outline" onclick="exportCSV()">Export CSV</button>
+      <button class="btn-outline" onclick="resetData()">Reset Awal</button>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Item</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+      <div class="kpi-sub" id="kpiCountSub">0 sudah / 0 belum</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Sudah Beli (%)</div>
+      <div class="kpi-value" id="kpiPctDone">0%</div>
+      <div class="kpi-sub" id="kpiSpentSub">Rp 0</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">Belum Beli (%)</div>
+      <div class="kpi-value" id="kpiPctTodo">0%</div>
+      <div class="kpi-sub" id="kpiRemSub">Rp 0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Estimasi</div>
+      <div class="kpi-value" id="kpiEst">Rp 0</div>
+      <div class="kpi-sub">Semua item berharga</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700;">
+      <span>Progres Keseluruhan</span>
+      <span id="progLabel">0% selesai</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="cat-summary" id="catSummary"></div>
+
+  <div class="controls">
+    <input type="search" id="searchInput" placeholder="Cari barang atau merk..." oninput="renderTable()">
+    <select id="catFilter" onchange="renderTable()">
+      <option value="ALL">Semua Kategori</option>
+    </select>
+    <select id="statusFilter" onchange="renderTable()">
+      <option value="ALL">Semua Status</option>
+      <option value="DONE">Sudah Beli</option>
+      <option value="TODO">Belum Beli</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="chk-cell">Cek</th>
+          <th>Kategori</th>
+          <th>Nama Barang</th>
+          <th>Merk / Varian</th>
+          <th>Qty</th>
+          <th style="text-align:right">Harga (Rp)</th>
+          <th>Status</th>
+          <th>Catatan</th>
+          <th class="aksi-cell">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Tambah Item Baru -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h2>Tambah Item Baru</h2>
+    <div class="form-group">
+      <label>Kategori</label>
+      <input type="text" id="newKat" list="katList" placeholder="Contoh: Perlengkapan Mandi">
+      <datalist id="katList"></datalist>
+    </div>
+    <div class="form-group">
+      <label>Nama Barang *</label>
+      <input type="text" id="newNama" placeholder="Contoh: Selimut bayi">
+    </div>
+    <div class="form-group">
+      <label>Merk / Varian</label>
+      <input type="text" id="newMerk" placeholder="Contoh: Velvet Junior">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>Qty</label>
+        <input type="text" id="newQty" value="1 pcs">
+      </div>
+      <div class="form-group">
+        <label>Harga (Rp)</label>
+        <input type="number" id="newHarga" min="0" step="1000" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Catatan</label>
+      <input type="text" id="newCatatan" placeholder="Opsional">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeAddModal()">Batal</button>
+      <button class="btn-primary" onclick="addItem()">Simpan Item</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal Sinkron Cloud (Firebase RTDB) -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <h2>Sinkronisasi Otomatis Antar HP</h2>
+    <p style="font-size:0.84rem; color:#5a7382; margin-top:0; line-height:1.45;">
+      Secara bawaan semua perubahan sudah <b>auto-save otomatis di HP ini</b>.
+      Agar otomatis sinkron ke HP lain tanpa kirim file, masukkan URL <b>Firebase Realtime Database</b> (gratis) di bawah ini:
+    </p>
+    <div class="form-group">
+      <label>URL Firebase Realtime Database</label>
+      <input type="url" id="cloudUrlInput" placeholder="https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app">
+    </div>
+    <p style="font-size:0.78rem; color:#5a7382; margin-top:-4px;">
+      Kosongkan jika hanya ingin auto-save lokal di HP ini.
+    </p>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button class="btn-outline" onclick="pullFromCloud(true)">Tarik Data Cloud</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-outline" onclick="closeSyncModal()">Batal</button>
+        <button class="btn-primary" onclick="saveCloudSettings()">Simpan &amp; Aktifkan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "baby_moms_checklist_v2";
+const DEFAULT_ITEMS = [{"id": 1, "kategori": "Perlengkapan Mandi", "done": false, "nama": "Washlap", "merk": "Little Parmer", "qty": "2 pcs", "harga": 40000, "catatan": ""}, {"id": 2, "kategori": "Perlengkapan Mandi", "done": true, "nama": "Jemuran gantung jadul", "merk": "-", "qty": "1 pcs", "harga": 23000, "catatan": ""}, {"id": 3, "kategori": "Perlengkapan Mandi", "done": true, "nama": "Baby bather / bak bayi", "merk": "-", "qty": "1 pcs", "harga": 157000, "catatan": ""}, {"id": 4, "kategori": "Perlengkapan Mandi", "done": true, "nama": "Handuk baby", "merk": "Little Parmer", "qty": "1 pcs", "harga": 61000, "catatan": ""}, {"id": 5, "kategori": "Perlengkapan Mandi", "done": true, "nama": "Handuk baby buat ganti", "merk": "-", "qty": "1 pcs", "harga": 56000, "catatan": ""}, {"id": 6, "kategori": "Skincare Baby", "done": false, "nama": "Diaper cream (ruam popok)", "merk": "Pure Baby", "qty": "1 pcs", "harga": 57000, "catatan": ""}, {"id": 7, "kategori": "Skincare Baby", "done": false, "nama": "Body lotion (100ml)", "merk": "Aveeno", "qty": "1 pcs", "harga": 78000, "catatan": "Sementara coba pakai Cussons Baby dulu"}, {"id": 8, "kategori": "Skincare Baby", "done": false, "nama": "Baby oil (50ml)", "merk": "-", "qty": "1 pcs", "harga": 13000, "catatan": ""}, {"id": 9, "kategori": "Skincare Baby", "done": false, "nama": "Hair lotion", "merk": "Dexter", "qty": "1 pcs", "harga": 40000, "catatan": ""}, {"id": 10, "kategori": "Skincare Baby", "done": true, "nama": "Body wash bayi", "merk": "Penatu Baby Goat Milk", "qty": "1 pcs", "harga": 58000, "catatan": ""}, {"id": 11, "kategori": "Skincare Baby", "done": true, "nama": "Calming cream (menghangatkan)", "merk": "Lou", "qty": "1 pcs", "harga": 57000, "catatan": ""}, {"id": 12, "kategori": "Skincare Baby", "done": true, "nama": "Balm serba guna (15gr)", "merk": "Beeme", "qty": "1 pcs", "harga": 57000, "catatan": "Harga live"}, {"id": 13, "kategori": "Skincare Baby", "done": true, "nama": "Peralatan skincare buat ke RS", "merk": "-", "qty": "1 set", "harga": 62500, "catatan": ""}, {"id": 14, "kategori": "P3K Baby", "done": false, "nama": "Cessa (merah & biru - demam, bapil)", "merk": "Cessa", "qty": "1 set", "harga": 37000, "catatan": ""}, {"id": 15, "kategori": "P3K Baby", "done": false, "nama": "Alat sedot pilek", "merk": "-", "qty": "1 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 16, "kategori": "P3K Baby", "done": false, "nama": "Termometer", "merk": "Omron", "qty": "1 pcs", "harga": 50000, "catatan": ""}, {"id": 17, "kategori": "P3K Baby", "done": false, "nama": "Kassa steril (bersihin lidah)", "merk": "-", "qty": "1 pack", "harga": 24000, "catatan": ""}, {"id": 18, "kategori": "P3K Baby", "done": false, "nama": "Transpulmin", "merk": "Transpulmin", "qty": "1 pcs", "harga": 47000, "catatan": ""}, {"id": 19, "kategori": "P3K Baby", "done": false, "nama": "Cotton bud", "merk": "-", "qty": "1 pack", "harga": 18000, "catatan": ""}, {"id": 20, "kategori": "Pedicure", "done": false, "nama": "Trimming kuku baby", "merk": "Dr Isla", "qty": "1 set", "harga": 65500, "catatan": ""}, {"id": 21, "kategori": "Pedicure", "done": true, "nama": "Sisir", "merk": "-", "qty": "1 pcs", "harga": 18000, "catatan": ""}, {"id": 22, "kategori": "Printilan Baby", "done": false, "nama": "Earmuff baby", "merk": "Scoora", "qty": "1 pcs", "harga": 0, "catatan": "Optional; harga belum diisi"}, {"id": 23, "kategori": "Printilan Baby", "done": false, "nama": "Perlak kain", "merk": "Sakumini", "qty": "1 pcs", "harga": 70000, "catatan": ""}, {"id": 24, "kategori": "Printilan Baby", "done": false, "nama": "Perlak karet", "merk": "Sugar Baby", "qty": "1 pcs", "harga": 84000, "catatan": ""}, {"id": 25, "kategori": "Printilan Baby", "done": false, "nama": "Hospital bag", "merk": "-", "qty": "1 pcs", "harga": 150000, "catatan": ""}, {"id": 26, "kategori": "Printilan Baby", "done": false, "nama": "Tissue kering baby", "merk": "Paseo", "qty": "3 pcs", "harga": 70000, "catatan": "Beli 3 pcs dulu aja"}, {"id": 27, "kategori": "Printilan Baby", "done": false, "nama": "Sikat dot", "merk": "-", "qty": "1 pcs", "harga": 45000, "catatan": ""}, {"id": 28, "kategori": "Printilan Baby", "done": false, "nama": "Keranjang baju baby", "merk": "-", "qty": "1 pcs", "harga": 50000, "catatan": ""}, {"id": 29, "kategori": "Printilan Baby", "done": false, "nama": "Zip lock (buat ke RS)", "merk": "-", "qty": "1 pack", "harga": 30000, "catatan": ""}, {"id": 30, "kategori": "Printilan Baby", "done": false, "nama": "Play mat", "merk": "Sugarbaby / Speeds", "qty": "1 pcs", "harga": 150000, "catatan": ""}, {"id": 31, "kategori": "Printilan Baby", "done": true, "nama": "Candy bag", "merk": "Rodhey (Shopee)", "qty": "1 pcs", "harga": 34000, "catatan": ""}, {"id": 32, "kategori": "Printilan Baby", "done": true, "nama": "Pampers newborn", "merk": "Sweety", "qty": "1 box", "harga": 53000, "catatan": "1 box dulu"}, {"id": 33, "kategori": "Printilan Baby", "done": true, "nama": "Detergen baju baby", "merk": "Penatu Snowflakes Vanilla", "qty": "1 pcs", "harga": 50000, "catatan": ""}, {"id": 34, "kategori": "Printilan Baby", "done": true, "nama": "Sabun cuci dot", "merk": "Sunlight Ungu / Sleek", "qty": "1 pcs", "harga": 14000, "catatan": ""}, {"id": 35, "kategori": "Printilan Baby", "done": true, "nama": "Tissue basah baby", "merk": "Sakumini", "qty": "1 pack", "harga": 54000, "catatan": ""}, {"id": 36, "kategori": "Printilan Baby", "done": true, "nama": "Botol dot (3 pcs)", "merk": "Philips Avent PP / Sakumini", "qty": "3 pcs", "harga": 227000, "catatan": "Philips Adv PP = 98,5k // Sakumini kaca, nipple SS"}, {"id": 37, "kategori": "Printilan Baby", "done": true, "nama": "Set bedcover + blanket on the go", "merk": "Goldenic", "qty": "1 set", "harga": 251000, "catatan": "Buat pulang RS & vaksin"}, {"id": 38, "kategori": "Printilan Baby", "done": true, "nama": "Wadah silikon cuci dot", "merk": "Sugar Baby", "qty": "1 pcs", "harga": 25500, "catatan": ""}, {"id": 39, "kategori": "Printilan Baby", "done": true, "nama": "Penutup mata berjemur", "merk": "Omiland", "qty": "2 pcs", "harga": 26500, "catatan": ""}, {"id": 40, "kategori": "Alat-Alat Baby", "done": false, "nama": "Stroller", "merk": "-", "qty": "1 pcs", "harga": 1800000, "catatan": "Optional"}, {"id": 41, "kategori": "Alat-Alat Baby", "done": false, "nama": "Sterilizer", "merk": "CocoBB", "qty": "1 pcs", "harga": 470000, "catatan": ""}, {"id": 42, "kategori": "Alat-Alat Baby", "done": false, "nama": "Rak printilan baby", "merk": "-", "qty": "1 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 43, "kategori": "Alat-Alat Baby", "done": true, "nama": "Gendongan baby", "merk": "Cuddle Me", "qty": "1 pcs", "harga": 112000, "catatan": ""}, {"id": 44, "kategori": "Baju Baby", "done": false, "nama": "Setelan sleep suit (3-6 bulan)", "merk": "-", "qty": "3 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 45, "kategori": "Baju Baby", "done": false, "nama": "Sleep sack", "merk": "-", "qty": "1 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 46, "kategori": "Baju Baby", "done": false, "nama": "Setelan baju panjang (3-6 bulan)", "merk": "-", "qty": "3 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 47, "kategori": "Baju Baby", "done": false, "nama": "Body suit / jumper bayi (3-6 bulan)", "merk": "-", "qty": "2 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 48, "kategori": "Baju Baby", "done": false, "nama": "Body suit / jumper bayi (0-3 bulan)", "merk": "-", "qty": "2 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 49, "kategori": "Baju Baby", "done": false, "nama": "Setelan kutung (3-6 bulan)", "merk": "-", "qty": "3 pcs", "harga": 0, "catatan": "Harga belum diisi"}, {"id": 50, "kategori": "Baju Baby", "done": true, "nama": "Setelan pendek (0-3 bulan)", "merk": "-", "qty": "4 pcs", "harga": 130000, "catatan": ""}, {"id": 51, "kategori": "Baju Baby", "done": true, "nama": "Singlet", "merk": "Libby", "qty": "6 pcs", "harga": 29500, "catatan": ""}, {"id": 52, "kategori": "Baju Baby", "done": true, "nama": "Sartaki + topi", "merk": "Yobo", "qty": "1 set", "harga": 50000, "catatan": ""}, {"id": 53, "kategori": "Baju Baby", "done": true, "nama": "Sartaki tambahan", "merk": "-", "qty": "1 pcs", "harga": 11000, "catatan": ""}, {"id": 54, "kategori": "Baju Baby", "done": true, "nama": "Bedong bayi", "merk": "Yobo", "qty": "3 pcs", "harga": 145000, "catatan": ""}, {"id": 55, "kategori": "Baju Baby", "done": true, "nama": "Set bedong", "merk": "Benne", "qty": "2 pcs", "harga": 171000, "catatan": ""}, {"id": 56, "kategori": "Moms", "done": false, "nama": "Pompa ASI", "merk": "Iico Bear (TikTok)", "qty": "1 pcs", "harga": 384000, "catatan": ""}, {"id": 57, "kategori": "Moms", "done": false, "nama": "Korset", "merk": "Sculpt (TikTok)", "qty": "1 pcs", "harga": 205000, "catatan": ""}, {"id": 58, "kategori": "Moms", "done": false, "nama": "Bra menyusui", "merk": "-", "qty": "6 pcs", "harga": 210000, "catatan": ""}, {"id": 59, "kategori": "Moms", "done": false, "nama": "Daster menyusui", "merk": "-", "qty": "4 pcs", "harga": 300000, "catatan": ""}, {"id": 60, "kategori": "Moms", "done": false, "nama": "ASI booster", "merk": "Mom Uung", "qty": "1 pcs", "harga": 64000, "catatan": ""}, {"id": 61, "kategori": "Moms", "done": false, "nama": "Pembalut maternity", "merk": "Softex", "qty": "1 pack", "harga": 16000, "catatan": ""}, {"id": 62, "kategori": "Moms", "done": false, "nama": "Underpad disposable", "merk": "Sensi", "qty": "1 pack", "harga": 30000, "catatan": ""}, {"id": 63, "kategori": "Moms", "done": false, "nama": "Breast pad", "merk": "Mamapad", "qty": "1 box", "harga": 50000, "catatan": ""}, {"id": 64, "kategori": "Moms", "done": false, "nama": "Kompresan PD", "merk": "Eviangel", "qty": "1 pcs", "harga": 30000, "catatan": ""}, {"id": 65, "kategori": "Moms", "done": false, "nama": "Lecithin", "merk": "Mom Uung", "qty": "1 pcs", "harga": 75000, "catatan": "Bundling 130k"}, {"id": 66, "kategori": "Moms", "done": false, "nama": "Kantong ASIP", "merk": "Gea Baby", "qty": "1 pack", "harga": 20000, "catatan": ""}, {"id": 67, "kategori": "Moms", "done": false, "nama": "Nipple silikon", "merk": "Pigeon", "qty": "1 pcs", "harga": 50000, "catatan": ""}, {"id": 68, "kategori": "Moms", "done": true, "nama": "Nipple cream", "merk": "BKA", "qty": "1 pcs", "harga": 0, "catatan": "Sudah dibeli; harga belum diisi"}];
+
+let items = [];
+let editingId = null;
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("baby_moms_checklist_v1");
+    if (saved) {
+      items = JSON.parse(saved);
+    } else {
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+  } catch (e) {
+    items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+  }
+}
+
+const CLOUD_URL_KEY = "baby_moms_cloud_url";
+let cloudSaveTimer = null;
+
+function setSaveStatus(text, isSaving = false) {
+  const el = document.getElementById("saveStatus");
+  const txt = document.getElementById("saveStatusText");
+  if (!el || !txt) return;
+  txt.textContent = text;
+  if (isSaving) el.classList.add("saving");
+  else el.classList.remove("saving");
+}
+
+function getCloudUrl() {
+  try {
+    const raw = (localStorage.getItem(CLOUD_URL_KEY) || "").trim();
+    if (!raw) return "";
+    return raw.replace(/\/+$/, "") + "/baby_moms_checklist.json";
+  } catch (e) { return ""; }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const cloudUrl = getCloudUrl();
+    if (cloudUrl) {
+      setSaveStatus("Menyimpan ke Cloud...", true);
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => pushToCloud(cloudUrl, jam), 500);
+    } else {
+      setSaveStatus(`Tersimpan otomatis (${jam})`);
+    }
+  } catch (e) {
+    setSaveStatus("Gagal menyimpan lokal", true);
+  }
+}
+
+async function pushToCloud(url, jam) {
+  try {
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ updatedAt: Date.now(), items: items })
+    });
+    if (res.ok) {
+      setSaveStatus(`Tersimpan otomatis ke Cloud (${jam})`);
+    } else {
+      setSaveStatus(`Tersimpan lokal (Cloud error ${res.status})`, true);
+    }
+  } catch (e) {
+    setSaveStatus("Tersimpan lokal (Offline)", false);
+  }
+}
+
+async function pullFromCloud(showAlert = false) {
+  const url = getCloudUrl();
+  if (!url) {
+    if (showAlert) alert("Masukkan dan simpan URL Firebase terlebih dahulu.");
+    return;
+  }
+  setSaveStatus("Memuat dari Cloud...", true);
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data && Array.isArray(data.items) && data.items.length > 0) {
+      items = data.items;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      populateCategoryFilter();
+      updateDashboard();
+      renderTable();
+      const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      setSaveStatus(`Sinkron Cloud aktif (${jam})`);
+      if (showAlert) {
+        alert("Berhasil menarik " + items.length + " item terbaru dari Cloud!");
+        closeSyncModal();
+      }
+    } else {
+      setSaveStatus("Cloud kosong — siap menyimpan");
+      if (showAlert) alert("Belum ada data di Cloud. Begitu kamu centang/edit, data akan otomatis dikirim ke Cloud.");
+    }
+  } catch (e) {
+    setSaveStatus("Tersimpan lokal (Gagal akses Cloud)", true);
+    if (showAlert) alert("Gagal menarik data dari Cloud: " + e.message);
+  }
+}
+
+function openSyncModal() {
+  document.getElementById("cloudUrlInput").value = localStorage.getItem(CLOUD_URL_KEY) || "";
+  document.getElementById("syncModal").classList.add("show");
+}
+
+function closeSyncModal() {
+  document.getElementById("syncModal").classList.remove("show");
+}
+
+function saveCloudSettings() {
+  const val = document.getElementById("cloudUrlInput").value.trim();
+  if (val) {
+    localStorage.setItem(CLOUD_URL_KEY, val);
+    closeSyncModal();
+    saveData();
+  } else {
+    localStorage.removeItem(CLOUD_URL_KEY);
+    closeSyncModal();
+    setSaveStatus("Tersimpan otomatis (Lokal)");
+  }
+}
+
+function formatRp(num) {
+  return "Rp " + Number(num || 0).toLocaleString("id-ID");
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function toggleItem(id) {
+  const item = items.find(i => i.id === id);
+  if (item) {
+    item.done = !item.done;
+    saveData();
+    updateDashboard();
+    renderTable();
+  }
+}
+
+function updatePrice(id, val) {
+  const item = items.find(i => i.id === id);
+  if (item) {
+    const num = parseInt(String(val).replace(/[^0-9]/g, ""), 10);
+    item.harga = isNaN(num) ? 0 : num;
+    saveData();
+    updateDashboard();
+  }
+}
+
+function startEdit(id) {
+  editingId = id;
+  renderTable();
+}
+
+function cancelEdit() {
+  editingId = null;
+  renderTable();
+}
+
+function saveEdit(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const nama = document.getElementById(`edit-nama-${id}`).value.trim();
+  if (!nama) {
+    alert("Nama barang tidak boleh kosong.");
+    return;
+  }
+  item.kategori = document.getElementById(`edit-kat-${id}`).value.trim() || "Lainnya";
+  item.nama = nama;
+  item.merk = document.getElementById(`edit-merk-${id}`).value.trim() || "-";
+  item.qty = document.getElementById(`edit-qty-${id}`).value.trim() || "1 pcs";
+  const rawHarga = document.getElementById(`edit-harga-${id}`).value;
+  const numHarga = parseInt(String(rawHarga).replace(/[^0-9]/g, ""), 10);
+  item.harga = isNaN(numHarga) ? 0 : numHarga;
+  item.catatan = document.getElementById(`edit-catatan-${id}`).value.trim();
+
+  editingId = null;
+  saveData();
+  populateCategoryFilter();
+  updateDashboard();
+  renderTable();
+}
+
+function deleteItem(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  if (confirm(`Hapus "${item.nama}" dari checklist?`)) {
+    items = items.filter(i => i.id !== id);
+    if (editingId === id) editingId = null;
+    saveData();
+    populateCategoryFilter();
+    updateDashboard();
+    renderTable();
+  }
+}
+
+function openAddModal() {
+  document.getElementById("newKat").value = "";
+  document.getElementById("newNama").value = "";
+  document.getElementById("newMerk").value = "";
+  document.getElementById("newQty").value = "1 pcs";
+  document.getElementById("newHarga").value = "";
+  document.getElementById("newCatatan").value = "";
+  document.getElementById("addModal").classList.add("show");
+}
+
+function closeAddModal() {
+  document.getElementById("addModal").classList.remove("show");
+}
+
+function addItem() {
+  const nama = document.getElementById("newNama").value.trim();
+  if (!nama) {
+    alert("Nama barang wajib diisi.");
+    return;
+  }
+  const maxId = items.reduce((m, i) => Math.max(m, i.id || 0), 0);
+  const kat = document.getElementById("newKat").value.trim() || "Lainnya";
+  const merk = document.getElementById("newMerk").value.trim() || "-";
+  const qty = document.getElementById("newQty").value.trim() || "1 pcs";
+  const rawHarga = document.getElementById("newHarga").value;
+  const harga = parseInt(String(rawHarga).replace(/[^0-9]/g, ""), 10) || 0;
+  const catatan = document.getElementById("newCatatan").value.trim();
+
+  items.unshift({
+    id: maxId + 1,
+    kategori: kat,
+    done: false,
+    nama: nama,
+    merk: merk,
+    qty: qty,
+    harga: harga,
+    catatan: catatan
+  });
+
+  saveData();
+  populateCategoryFilter();
+  updateDashboard();
+  renderTable();
+  closeAddModal();
+}
+
+function resetData() {
+  if (confirm("Kembalikan semua checklist & harga ke daftar awal?")) {
+    items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    editingId = null;
+    saveData();
+    populateCategoryFilter();
+    updateDashboard();
+    renderTable();
+  }
+}
+
+function exportCSV() {
+  let csv = "No,Kategori,Status,Nama Barang,Merk / Varian,Qty,Harga (Rp),Catatan\n";
+  items.forEach((i, idx) => {
+    const status = i.done ? "Sudah Beli" : "Belum Beli";
+    const row = [idx + 1, i.kategori, status, i.nama, i.merk, i.qty, i.harga, i.catatan]
+      .map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",");
+    csv += row + "\n";
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Checklist_Belanja_Baby_n_Moms.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function populateCategoryFilter() {
+  const cats = [...new Set(items.map(i => i.kategori))];
+  const sel = document.getElementById("catFilter");
+  const current = sel.value || "ALL";
+  sel.innerHTML = '<option value="ALL">Semua Kategori</option>' +
+    cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  if (cats.includes(current)) sel.value = current;
+
+  const dl = document.getElementById("katList");
+  if (dl) {
+    dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join("");
+  }
+}
+
+function updateDashboard() {
+  const total = items.length;
+  const doneCount = items.filter(i => i.done).length;
+  const todoCount = total - doneCount;
+  const pctDone = total ? (doneCount / total * 100) : 0;
+  const pctTodo = total ? (todoCount / total * 100) : 0;
+
+  const spent = items.filter(i => i.done).reduce((s, i) => s + Number(i.harga || 0), 0);
+  const rem = items.filter(i => !i.done).reduce((s, i) => s + Number(i.harga || 0), 0);
+  const est = spent + rem;
+
+  document.getElementById("kpiTotal").textContent = total;
+  document.getElementById("kpiCountSub").textContent = `${doneCount} sudah / ${todoCount} belum`;
+  document.getElementById("kpiPctDone").textContent = pctDone.toFixed(1) + "%";
+  document.getElementById("kpiSpentSub").textContent = formatRp(spent);
+  document.getElementById("kpiPctTodo").textContent = pctTodo.toFixed(1) + "%";
+  document.getElementById("kpiRemSub").textContent = formatRp(rem);
+  document.getElementById("kpiEst").textContent = formatRp(est);
+
+  document.getElementById("progLabel").textContent = `${pctDone.toFixed(1)}% selesai (${doneCount}/${total} item)`;
+  document.getElementById("progBar").style.width = pctDone.toFixed(1) + "%";
+
+  const cats = [...new Set(items.map(i => i.kategori))];
+  const catWrap = document.getElementById("catSummary");
+  catWrap.innerHTML = cats.map(c => {
+    const list = items.filter(i => i.kategori === c);
+    const d = list.filter(i => i.done).length;
+    const p = list.length ? (d / list.length * 100) : 0;
+    const sp = list.filter(i => i.done).reduce((s, i) => s + Number(i.harga || 0), 0);
+    const rm = list.filter(i => !i.done).reduce((s, i) => s + Number(i.harga || 0), 0);
+    return `
+      <div class="cat-card">
+        <strong><span>${escapeHtml(c)}</span><span>${d}/${list.length} (${Math.round(p)}%)</span></strong>
+        <div class="mini-bar"><div style="width:${p}%"></div></div>
+        <div class="muted">Sudah: <b>${formatRp(sp)}</b><br>Sisa: <b>${formatRp(rm)}</b></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderTable() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const catF = document.getElementById("catFilter").value;
+  const stF = document.getElementById("statusFilter").value;
+
+  const filtered = items.filter(i => {
+    if (catF !== "ALL" && i.kategori !== catF) return false;
+    if (stF === "DONE" && !i.done) return false;
+    if (stF === "TODO" && i.done) return false;
+    if (q && !`${i.nama} ${i.merk} ${i.kategori} ${i.catatan}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = filtered.map(i => {
+    if (editingId === i.id) {
+      return `
+        <tr class="${i.done ? 'done-row' : ''}">
+          <td class="chk-cell">
+            <input type="checkbox" ${i.done ? 'checked' : ''} onchange="toggleItem(${i.id})">
+          </td>
+          <td><input class="edit-input" id="edit-kat-${i.id}" list="katList" value="${escapeHtml(i.kategori)}"></td>
+          <td><input class="edit-input" id="edit-nama-${i.id}" value="${escapeHtml(i.nama)}"></td>
+          <td><input class="edit-input" id="edit-merk-${i.id}" value="${escapeHtml(i.merk)}"></td>
+          <td><input class="edit-input" id="edit-qty-${i.id}" value="${escapeHtml(i.qty)}" style="width:72px"></td>
+          <td style="text-align:right">
+            <input type="number" class="price-input" id="edit-harga-${i.id}" value="${i.harga || ''}" min="0" step="1000">
+          </td>
+          <td>
+            <span class="badge ${i.done ? 'badge-done' : 'badge-todo'}">
+              ${i.done ? 'Sudah Beli' : 'Belum Beli'}
+            </span>
+          </td>
+          <td><input class="edit-input" id="edit-catatan-${i.id}" value="${escapeHtml(i.catatan)}"></td>
+          <td class="aksi-cell">
+            <div class="aksi-btns">
+              <button class="btn-sm btn-save" onclick="saveEdit(${i.id})">Simpan</button>
+              <button class="btn-sm btn-outline" onclick="cancelEdit()">Batal</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+    return `
+      <tr class="${i.done ? 'done-row' : ''}">
+        <td class="chk-cell">
+          <input type="checkbox" ${i.done ? 'checked' : ''} onchange="toggleItem(${i.id})">
+        </td>
+        <td>${escapeHtml(i.kategori)}</td>
+        <td><strong>${escapeHtml(i.nama)}</strong></td>
+        <td>${escapeHtml(i.merk)}</td>
+        <td>${escapeHtml(i.qty)}</td>
+        <td style="text-align:right">
+          <input type="number" class="price-input" value="${i.harga || ''}" placeholder="0"
+                 min="0" step="1000" oninput="updatePrice(${i.id}, this.value)">
+        </td>
+        <td>
+          <span class="badge ${i.done ? 'badge-done' : 'badge-todo'}">
+            ${i.done ? 'Sudah Beli' : 'Belum Beli'}
+          </span>
+        </td>
+        <td class="muted">${escapeHtml(i.catatan)}</td>
+        <td class="aksi-cell">
+          <div class="aksi-btns">
+            <button class="btn-sm btn-edit" onclick="startEdit(${i.id})">Edit</button>
+            <button class="btn-sm btn-del" onclick="deleteItem(${i.id})">Hapus</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+
+function downloadUpdatedHTML() {
+  try {
+    // Serialize current HTML and replace DEFAULT_ITEMS with the latest items array
+    const currentDataStr = JSON.stringify(items);
+    const fullDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const updatedDoc = fullDoc.replace(
+      /const DEFAULT_ITEMS = \[.*\];/,
+      `const DEFAULT_ITEMS = ${currentDataStr};`
+    );
+    const blob = new Blob([updatedDoc], { type: "text/html;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const tgl = new Date().toISOString().slice(0, 10);
+    a.download = `Checklist_Baby_n_Moms_Update_${tgl}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    alert("Gagal membuat file HTML update: " + e.message);
+  }
+}
+
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  const tgl = new Date().toISOString().slice(0, 10);
+  a.download = `Backup_Checklist_Baby_n_Moms_${tgl}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].nama !== undefined) {
+        items = parsed;
+        editingId = null;
+        saveData();
+        populateCategoryFilter();
+        updateDashboard();
+        renderTable();
+        alert(`Berhasil memuat ${items.length} item dari file backup!`);
+      } else {
+        alert("Format file backup tidak valid.");
+      }
+    } catch (err) {
+      alert("Gagal membaca file JSON: " + err.message);
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+loadData();
+populateCategoryFilter();
+updateDashboard();
+renderTable();
+if (getCloudUrl()) { pullFromCloud(false); }
+</script>
+</body>
+</html>
